@@ -33,6 +33,7 @@ from langextract.core import data
 from langextract.core import exceptions
 from langextract.core import schema
 from langextract.core import types as core_types
+from langextract import usage_tracking as _usage_tracking
 from langextract.providers import gemini_batch
 from langextract.providers import patterns
 from langextract.providers import router
@@ -356,6 +357,7 @@ class GeminiLanguageModel(base_model.BaseLanguageModel):  # pylint: disable=too-
         response = self._client.models.generate_content(
             model=self.model_id, contents=prompt, config=call_config
         )
+        _usage_tracking.accumulate(response.usage_metadata)
         return core_types.ScoredOutput(score=1.0, output=response.text)
 
       except Exception as e:
